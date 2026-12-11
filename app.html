@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marathon Race Planner</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f4f8;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #253342;
+        }
+
+        header {
+            background: #142d4e;
+            color: white;
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin: 0;
+        }
+
+        nav {
+            background: #0c1f35;
+            text-align: center;
+            padding: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        h2 {
+            color: #142d4e;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 17px;
+            border: 1px solid #ccd5df;
+            border-radius: 6px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        button {
+            background: #142d4e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 14px 22px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #284d75;
+        }
+
+        .stat {
+            background: #eef3f8;
+            padding: 20px 8px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #142d4e;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e5eb;
+            text-align: left;
+        }
+
+        th {
+            background: #142d4e;
+            color: white;
+        }
+
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .countdown div {
+            background: #142d4e;
+            color: white;
+            text-align: center;
+            padding: 20px 5px;
+            border-radius: 8px;
+        }
+
+        .countdown span {
+            display: block;
+            font-size: clamp(24px, 5vw, 38px);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .message {
+            text-align: center;
+            color: #2166a5;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Marathon Race Planner</h1>
+    <p>Set your goal. Find your pace. Count down to race day.</p>
+</header>
+
+<nav>
+    <a href="scratch.html">Back to Marathon Training</a>
+</nav>
+
+<div class="container">
+
+    <!-- Pace Calculator -->
+
+    <div class="card">
+
+        <h2>Race Pace Calculator</h2>
+
+        <p>
+            Enter your target marathon finishing time
+            to calculate your required running pace.
+        </p>
+
+        <div class="grid">
+            <div>
+                <label for="hours">Hours</label>
+                <input type="number" id="hours"
+                    value="4" min="0" max="24">
+            </div>
+
+            <div>
+                <label for="minutes">Minutes</label>
+                <input type="number" id="minutes"
+                    value="0" min="0" max="59">
+            </div>
+
+            <div>
+                <label for="seconds">Seconds</label>
+                <input type="number" id="seconds"
+                    value="0" min="0" max="59">
+            </div>
+        </div>
+
+        <button onclick="calculatePace()">
+            Calculate My Pace
+        </button>
+
+        <p id="paceError" class="error"></p>
+
+        <div class="grid">
+            <div class="stat">
+                <span class="number" id="milePace">--</span>
+                Minutes per Mile
+            </div>
+
+            <div class="stat">
+                <span class="number" id="kmPace">--</span>
+                Minutes per KM
+            </div>
+
+            <div class="stat">
+                <span class="number" id="speed">--</span>
+                Miles per Hour
+            </div>
+        </div>
+
+        <h2>Projected Race Splits</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Checkpoint</th>
+                    <th>Target Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="splits"></tbody>
+        </table>
+
+        <p>Splits assume a consistent pace throughout the race.</p>
+
+    </div>
+
+    <!-- Race Day Countdown -->
+
+    <div class="card">
+
+        <h2>Race Day Countdown</h2>
+
+        <p>Enter your upcoming marathon details.</p>
+
+        <label for="raceName">Race Name</label>
+        <input type="text" id="raceName"
+            placeholder="My Marathon">
+
+        <div class="grid">
+            <div>
+                <label for="raceDate">Race Date</label>
+                <input type="date" id="raceDate">
+            </div>
+
+            <div>
+                <label for="raceTime">Start Time</label>
+                <input type="time" id="raceTime" value="07:00">
+            </div>
+        </div>
+
+        <button onclick="saveRace()">Set Countdown</button>
+
+        <p id="raceError" class="error"></p>
+
+        <h2 id="raceTitle" style="text-align:center; margin-top:25px;">
+            Your Next Marathon
+        </h2>
+
+        <div class="countdown">
+
+            <div>
+                <span id="days">--</span>
+                Days
+            </div>
+
+            <div>
+                <span id="countHours">--</span>
+                Hours
+            </div>
+
+            <div>
+                <span id="countMinutes">--</span>
+                Minutes
+            </div>
+
+            <div>
+                <span id="countSeconds">--</span>
+                Seconds
+            </div>
+
+        </div>
+
+        <p class="message" id="raceMessage">
+            Every mile brings you closer to your goal.
+        </p>
+
+        <p style="text-align:center; font-size:13px;">
+            Race time uses your device's local time zone.
+        </p>
+
+    </div>
+
+</div>
+
+<footer>
+    Created by Nate Elliott | Marathon Training Project
+</footer>
+
+<script>
+
+    const marathonKM = 42.195;
+    const marathonMiles = marathonKM / 1.609344;
+
+    function formatPace(seconds) {
+        seconds = Math.round(seconds);
+
+        let mins = Math.floor(seconds / 60);
+        let secs = seconds % 60;
+
+        return mins + ":" + String(secs).padStart(2, "0");
+    }
+
+    function formatTime(seconds) {
+        seconds = Math.round(seconds);
+
+        let h = Math.floor(seconds / 3600);
+        let m = Math.floor((seconds % 3600) / 60);
+        let s = seconds % 60;
+
+        return h + ":" +
+            String(m).padStart(2, "0") + ":" +
+            String(s).padStart(2, "0");
+    }
+
+    function calculatePace() {
+
+        let h = Number(document.getElementById("hours").value);
+        let m = Number(document.getElementById("minutes").value);
+        let s = Number(document.getElementById("seconds").value);
+
+        let totalSeconds = h * 3600 + m * 60 + s;
+
+        if (!Number.isInteger(h) ||
+            !Number.isInteger(m) ||
+            !Number.isInteger(s) ||
+            h < 0 || h > 24 ||
+            m < 0 || m > 59 ||
+            s < 0 || s > 59 ||
+            totalSeconds <= 0) {
+
+            document.getElementById("paceError").textContent =
+                "Please enter a valid finishing time.";
+
+            document.getElementById("milePace").textContent = "--";
+            document.getElementById("kmPace").textContent = "--";
+            document.getElementById("speed").textContent = "--";
+            document.getElementById("splits").innerHTML = "";
+            return;
+        }
+
+        document.getElementById("paceError").textContent = "";
+
+        let milePace = totalSeconds / marathonMiles;
+        let kmPace = totalSeconds / marathonKM;
+        let speed = marathonMiles / (totalSeconds / 3600);
+
+        document.getElementById("milePace").textContent =
+            formatPace(milePace);
+
+        document.getElementById("kmPace").textContent =
+            formatPace(kmPace);
+
+        document.getElementById("speed").textContent =
+            speed.toFixed(2);
+
+        let checkpoints = [
+            ["5K", 5],
+            ["10K", 10],
+            ["Half Marathon", marathonKM / 2],
+            ["30K", 30],
+            ["20 Miles", 20 * 1.609344],
+            ["40K", 40],
+            ["Finish", marathonKM]
+        ];
+
+        let rows = "";
+
+        checkpoints.forEach(function(checkpoint) {
+
+            let split = totalSeconds *
+                checkpoint[1] / marathonKM;
+
+            rows += "<tr><td>" + checkpoint[0] +
+                "</td><td>" + formatTime(split) +
+                "</td></tr>";
+
+        });
+
+        document.getElementById("splits").innerHTML = rows;
+    }
+
+    let raceTarget = null;
+
+    function saveRace() {
+
+        let name = document.getElementById("raceName").value.trim();
+        let date = document.getElementById("raceDate").value;
+        let time = document.getElementById("raceTime").value;
+
+        let error = document.getElementById("raceError");
+
+        if (!date || !time) {
+            error.textContent = "Please enter a race date and time.";
+            return;
+        }
+
+        let target = new Date(date + "T" + time).getTime();
+
+        if (!Number.isFinite(target) || target <= Date.now()) {
+            error.textContent = "Please select a future race date.";
+            return;
+        }
+
+        error.textContent = "";
+        raceTarget = target;
+
+        document.getElementById("raceTitle").textContent =
+            name || "Your Next Marathon";
+
+        try {
+            localStorage.setItem("marathonRace",
+                JSON.stringify({name, date, time}));
+        } catch (error) {
+            // Countdown still works without browser storage.
+        }
+
+        updateCountdown();
+    }
+
+    function updateCountdown() {
+
+        if (raceTarget === null) return;
+
+        let remaining = Math.max(0, raceTarget - Date.now());
+        let totalSeconds = Math.ceil(remaining / 1000);
+
+        let days = Math.floor(totalSeconds / 86400);
+        let hours = Math.floor((totalSeconds % 86400) / 3600);
+        let minutes = Math.floor((totalSeconds % 3600) / 60);
+        let seconds = totalSeconds % 60;
+
+        document.getElementById("days").textContent = days;
+
+        document.getElementById("countHours").textContent =
+            String(hours).padStart(2, "0");
+
+        document.getElementById("countMinutes").textContent =
+            String(minutes).padStart(2, "0");
+
+        document.getElementById("countSeconds").textContent =
+            String(seconds).padStart(2, "0");
+
+        document.getElementById("raceMessage").textContent =
+            remaining === 0
+            ? "It's race day! Good luck!"
+            : "Every mile brings you closer to your goal.";
+    }
+
+    function loadRace() {
+        try {
+            let saved = JSON.parse(
+                localStorage.getItem("marathonRace")
+            );
+
+            if (saved) {
+                document.getElementById("raceName").value = saved.name;
+                document.getElementById("raceDate").value = saved.date;
+                document.getElementById("raceTime").value = saved.time;
+
+                let target = new Date(
+                    saved.date + "T" + saved.time
+                ).getTime();
+
+                if (Number.isFinite(target)) {
+                    raceTarget = target;
+
+                    document.getElementById("raceTitle").textContent =
+                        saved.name || "Your Next Marathon";
+
+                    updateCountdown();
+                }
+            }
+        } catch (error) {
+            // Start with an empty countdown if storage is unavailable.
+        }
+    }
+
+    calculatePace();
+    loadRace();
+
+    setInterval(updateCountdown, 1000);
+
+</script>
+
+</body>
+</html>
